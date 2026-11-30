@@ -9,6 +9,13 @@
 
   networking.hostName = "nixos-desktop";
 
-  # Dysk BIOS/legacy (MBR) — obecny komputer bootuje przez GRUB z /dev/sda.
-  boot.loader.grub.device = "/dev/sda";
+  # Instalator graficzny w trybie BIOS/legacy wybiera GRUB na całym dysku.
+  boot.loader.grub = {
+    enable = true;
+    device = "/dev/sda";
+    useOSProber = true;
+  };
+
+  # Nie zmieniaj tego na działającej maszynie.
+  system.stateVersion = "26.05";
 }

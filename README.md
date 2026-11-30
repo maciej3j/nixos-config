@@ -49,68 +49,63 @@ Po zmianie `flake.nix`:
 nix flake update
 ```
 
-## Instalacja na nowej maszynie
+## Instalacja (instalator graficzny + pierwszy switch)
 
-1. Boot z ISO NixOS, połącz się z WiFi.
+Instalator kładzie **minimalny NixOS bez desktopu**. Cały setup (Hyprland,
+programy, dotfiles) doinstalowujesz z repo po restarcie, w konsoli.
 
-2. Partycjonowanie + montaż.
+### 1. Instalator (GUI)
 
-   Laptop (UEFI, cały dysk):
+- boot z ISO NixOS w trybie UEFI (laptop) lub BIOS/legacy (desktop),
+- jako „Desktop" wybierz **„No desktop"**,
+- użytkownik **musi** nazywać się `niezlykoksu` (hasło i `wheel`) — ta nazwa
+  jest wpisana na sztywno w home-managerze i w autologinie SDDM,
+- instalator domyślnie włącza NetworkManager i generuje
+  `/etc/nixos/hardware-configuration.nix`.
 
-   ```bash
-   parted /dev/nvme0n1 -- mklabel gpt
-   parted /dev/nvme0n1 -- mkpart ESP fat32 1MiB 1GiB
-   parted /dev/nvme0n1 -- set 1 esp on
-   parted /dev/nvme0n1 -- mkpart root ext4 1GiB 100%
-   mkfs.fat -F 32 /dev/nvme0n1p1
-   mkfs.ext4 /dev/nvme0n1p2
-   mount /dev/nvme0n1p2 /mnt
-   mount --mkdir /dev/nvme0n1p1 /mnt/boot
-   ```
+### 2. Po restarcie — konsola
 
-   Desktop (BIOS/legacy):
+Świeży system nie ma `git` i nie ma włączonych flakes. Poniższe komendy
+załatwiają obie rzeczy:
 
-   ```bash
-   parted /dev/sda -- mklabel msdos
-   parted /dev/sda -- mkpart primary ext4 1MiB 100%
-   parted /dev/sda -- set 1 boot on
-   mkfs.ext4 /dev/sda1
-   mount /dev/sda1 /mnt
-   ```
+```bash
+# flakes tylko dla tej sesji — wejdą na stałe po pierwszym switchu
+export NIX_CONFIG="experimental-features = nix-command flakes"
 
-3. Sklonuj repo i wygeneruj konfigurację sprzętu:
+# git z nixpkgs + clone repo
+nix-shell -p git --run 'git clone https://github.com/maciej3j/nixos-config.git ~/nixos-config'
 
-   ```bash
-   nix-shell -p git
-   git clone git@github.com:maciej3j/nixos-config.git /mnt/home/niezlykoksu/nixos-config
-   nixos-generate-config --root /mnt
-   cp /mnt/etc/nixos/hardware-configuration.nix \
-      /mnt/home/niezlykoksu/nixos-config/hosts/<host>/hardware-configuration.nix
-   ```
+cd ~/nixos-config
 
-   `<host>` to `nixos-desktop` albo `nixos-laptop`. Ten krok jest zawsze
-   konieczny po zmianie partycji — plik w repo to tylko snapshot z poprzedniej
-   instalacji i zawiera UUID dysku.
+# przejmij wygenerowaną konfigurację sprzętu (zmień <host>)
+sudo install -m 644 -o "$USER" -g users /etc/nixos/hardware-configuration.nix \
+  hosts/<host>/hardware-configuration.nix
 
-4. Sprawdź `hosts/<host>/default.nix` (GRUB: UEFI vs BIOS, ewentualny PRIME)
-   i zainstaluj:
+# właściwa instalacja całego setupu
+sudo NIX_CONFIG="$NIX_CONFIG" nixos-rebuild switch --flake .#<host>
+sudo reboot
+```
 
-   ```bash
-   nixos-install --flake /mnt/home/niezlykoksu/nixos-config#<host>
-   ```
+`<host>` = `nixos-desktop` albo `nixos-laptop`. Plik hardware z repo to tylko
+snapshot — zawsze nadpisujesz go wygenerowanym przez instalator.
 
-5. Ustaw hasło użytkownika:
+Jeśli po restarcie nie ma sieci (WiFi z instalatora nie zostało zapisane):
 
-   ```bash
-   nixos-enter --root /mnt -c 'passwd niezlykoksu'
-   ```
+```bash
+nmtui    # Connect to a network
+```
+
+Po `reboot` SDDM autologinuje `niezlykoksu` prosto do Hyprlanda. Kolejne
+aktualizacje to już zwykłe `sudo nixos-rebuild switch --flake .#<host>`
+(bez `NIX_CONFIG`, bo config włącza flakes na stałe).
 
 ## Różnice per host
 
 | | desktop | laptop |
 |---|---|---|
 | `networking.hostName` | `nixos-desktop` | `nixos-laptop` |
-| GRUB | `device = "/dev/sda"` (BIOS) | `device = "nodev"` + `efiSupport` |
+| bootloader | GRUB na `/dev/sda` (BIOS) | systemd-boot (UEFI) |
+| `system.stateVersion` | `26.05` (istniejący system) | `26.11` (świeża instalacja) |
 | GPU | GTX 1660 SUPER (open) | RTX 2060 (open) + opcjonalny PRIME |
 
 ## Czego repo nie zawiera

@@ -13,11 +13,6 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  boot.loader.grub = {
-    enable = true;
-    useOSProber = true;
-  };
-
   networking.networkmanager.enable = true;
 
   time.timeZone = "Europe/Warsaw";
@@ -104,5 +99,6 @@
     noto-fonts-color-emoji
   ];
 
-  system.stateVersion = "26.05";
+  # Uwaga: stateVersion jest per-host (ustawiony w hosts/<host>/default.nix),
+  # bo nie wolno go zmieniać na już działającej maszynie.
 }
