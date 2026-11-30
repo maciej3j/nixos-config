@@ -15,34 +15,53 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, wlctl, ... }@inputs:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      home-manager,
+      wlctl,
+      ...
+    }@inputs:
     let
       system = "x86_64-linux";
 
-      mkHost = host: nixpkgs.lib.nixosSystem {
-        inherit system;
-
-        specialArgs = {
-          inherit inputs wlctl;
-        };
-
-        modules = [
-          ./hosts/${host}
-
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "hm-backup";
-            home-manager.users.niezlykoksu = import ./home;
-          }
-        ];
+      homeManager = {
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
+        home-manager.backupFileExtension = "hm-backup";
+        home-manager.users.niezlykoksu = import ./home;
       };
     in
     {
       nixosConfigurations = {
-        nixos-desktop = mkHost "nixos-desktop";
-        nixos-laptop = mkHost "nixos-laptop";
+        nixos = nixpkgs.lib.nixosSystem {
+          inherit system;
+
+          specialArgs = {
+            inherit inputs wlctl;
+          };
+
+          modules = [
+            ./hosts/nixos
+            home-manager.nixosModules.home-manager
+            homeManager
+          ];
+        };
+
+        nixos-laptop = nixpkgs.lib.nixosSystem {
+          inherit system;
+
+          specialArgs = {
+            inherit inputs wlctl;
+          };
+
+          modules = [
+            ./hosts/nixos-laptop
+            home-manager.nixosModules.home-manager
+            homeManager
+          ];
+        };
       };
     };
 }

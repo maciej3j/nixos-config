@@ -1,0 +1,102 @@
+
+theme = "acid"
+
+[editor]
+line-number = "relative"
+mouse = true
+scrolloff = 8
+bufferline = "multiple"
+color-modes = true
+true-color = true
+auto-format = true
+cursorline = true
+cursorcolumn = false
+# rulers = [100]
+end-of-line-diagnostics = "hint"
+
+# Completion
+auto-completion = true
+completion-timeout = 50
+completion-trigger-len = 2
+preview-completion-insert = true
+auto-info = true
+
+# Edycja
+indent-heuristic = "hybrid"
+rainbow-brackets = true
+trim-trailing-whitespace = true
+insert-final-newline = true
+atomic-save = true
+popup-border = "all"
+
+# Lepsza integracja z shell
+shell = ["zsh", "-c"]
+
+[editor.cursor-shape]
+insert = "block"
+normal = "block"
+select = "underline"
+
+[editor.indent-guides]
+render = true
+character = "┊"
+skip-levels = 1
+
+[editor.lsp]
+enable = true
+display-messages = true
+display-progress-messages = true
+display-inlay-hints = true
+inlay-hints-length-limit = 30
+auto-signature-help = true
+auto-document-highlight = true
+display-color-swatches = true
+display-signature-help-docs = true
+goto-reference-include-declaration = true
+snippets = true
+
+[editor.inline-diagnostics]
+cursor-line = "warning"
+other-lines = "error"
+prefix-len = 2
+max-wrap = 20
+max-diagnostics = 5
+
+[editor.file-picker]
+hidden = false
+git-ignore = true
+git-global = true
+git-exclude = true
+follow-symlinks = true
+deduplicate-links = true
+
+[editor.file-explorer]
+hidden = false
+git-ignore = true
+git-global = true
+git-exclude = true
+flatten-dirs = true
+
+[editor.gutters]
+layout = [
+  "diagnostics",
+  "spacer",
+  "line-numbers",
+  "spacer",
+  "diff",
+  "code-action-hint",
+]
+
+[editor.statusline]
+left = ["mode", "spinner", "file-name", "file-modification-indicator"]
+center = ["version-control"]
+right = [
+  "diagnostics",
+  "workspace-diagnostics",
+  "selections",
+  "position",
+  "file-encoding",
+  "file-line-ending",
+  "file-type",
+]
+separator = "│"

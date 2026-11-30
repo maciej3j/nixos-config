@@ -14,6 +14,7 @@
   xdg.configFile = {
     "hypr".source = ./dotfiles/hypr;
     "waybar".source = ./dotfiles/waybar;
+    "helix".source = ./dotfiles/helix;
   };
 
   home.file = {

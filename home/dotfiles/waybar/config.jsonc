@@ -1,69 +1,67 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 38,
-  "spacing": 6,
-  "margin-top": 8,
-  "margin-left": 10,
-  "margin-right": 10,
-  "modules-left": [
-    "hyprland/workspaces",
-    "hyprland/window"
-  ],
-  "modules-center": [
-    "clock"
-  ],
-  "modules-right": [
-    "pulseaudio",
-    "network",
-    "cpu",
-    "memory",
-    "battery",
-    "tray"
-  ],
+  "height": 26,
+  "spacing": 0,
+  "margin-top": 0,
+  "margin-left": 0,
+  "margin-right": 0,
+  "modules-left": ["hyprland/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right": ["pulseaudio", "network", "cpu", "memory", "battery", "tray"],
+
   "hyprland/workspaces": {
     "format": "{icon}",
     "format-icons": {
-      "active": "",
-      "default": ""
+      "active": "●",
+      "default": "·"
     },
-    "persistent-workspaces": {
-      "*": 5
-    }
+    "persistent-workspaces": { "*": 5 }
   },
-  "hyprland/window": {
-    "format": "{}",
-    "max-length": 40
-  },
+
   "clock": {
-    "format": "󰥔  {:%H:%M   %d.%m.%Y}",
-    "tooltip": false
+    "format": "{:%H:%M}",
+    "tooltip-format": "{:%A, %d.%m.%Y}"
   },
+
   "pulseaudio": {
     "format": "{icon} {volume}%",
-    "format-muted": "󰝟 muted",
-    "format-icons": {
-      "default": [
-        "󰕿",
-        "󰖀",
-        "󰕾"
-      ]
-    }
+    "format-muted": "󰝟",
+    "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] }
   },
+
   "network": {
-    "format-wifi": "󰖩 {essid}",
-    "format-ethernet": "󰈀 connected",
-    "format-disconnected": "󰖪 disconnected",
+    "format-wifi": "󰖩",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+    "tooltip-format-ethernet": "{ifname}",
     "on-click": "kitty --class wlctl -e wlctl"
   },
+
   "cpu": {
-    "format": "󰍛 {usage}%"
+    "format": "",
+    "format-warning": "󰍛 {usage}%",
+    "format-critical": "󰍛 {usage}%",
+    "states": { "warning": 85, "critical": 95 },
+    "tooltip": false
   },
+
   "memory": {
-    "format": "󰘚 {percentage}%"
+    "format": "",
+    "format-warning": "󰘚 {percentage}%",
+    "format-critical": "󰘚 {percentage}%",
+    "states": { "warning": 85, "critical": 95 },
+    "tooltip": false
   },
+
   "battery": {
-    "format": "󰁹 {capacity}%",
-    "format-charging": "󰂄 {capacity}%"
+    "format": "",
+    "format-warning": "󰁺 {capacity}%",
+    "format-critical": "󰂃 {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "",
+    "format-full": "",
+    "states": { "warning": 30, "critical": 15 }
   }
 }

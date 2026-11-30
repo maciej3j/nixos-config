@@ -4,7 +4,7 @@ Flake z konfiguracją NixOS dla dwóch maszyn:
 
 | Host | Sprzęt | Boot |
 |---|---|---|
-| `nixos-desktop` | GTX 1660 SUPER | BIOS/legacy, GRUB na `/dev/sda` |
+| `nixos` | GTX 1660 SUPER | BIOS/legacy, GRUB na `/dev/sda` |
 | `nixos-laptop` | RTX 2060 | UEFI (do potwierdzenia) |
 
 ## Co jest w repo
@@ -14,12 +14,12 @@ odtwarza je w całości.
 
 | Co | Gdzie |
 |---|---|
-| Programy CLI / dev (neovim, helix, rustup, python, LSP…) | `modules/system/packages.nix` |
-| Programy graficzne (Hyprland, waybar, firefox, thunar…) | `modules/desktop/packages.nix` |
-| Konfiguracja Hyprlanda, waybara | `home/dotfiles/hypr`, `home/dotfiles/waybar` |
+| Programy CLI / dev (neovim, helix, rustup, python, LSP…) | `hosts/nixos/configuration.nix` (PC), `modules/system/packages.nix` (laptop) |
+| Programy graficzne (Hyprland, waybar, firefox, thunar…) | `hosts/nixos/configuration.nix` (PC), `modules/desktop/packages.nix` (laptop) |
+| Konfiguracja Hyprlanda, waybara, helix | `home/dotfiles/hypr`, `home/dotfiles/waybar`, `home/dotfiles/helix` |
 | `~/.zshrc` (starship, zoxide, fzf, zellij) | `home/dotfiles/zshrc` |
 | Skrypt `wallpaper-random` | `home/scripts/wallpaper-random` |
-| Konfiguracja helix / kitty | `modules/desktop/default.nix` (przez `/etc/xdg`) |
+| Konfiguracja kitty | `modules/desktop/default.nix` (przez `/etc/xdg`) |
 
 Dotfiles trafiają do `~/.config` i `~/.local/bin` przez home-manager.
 
@@ -28,19 +28,21 @@ Dotfiles trafiają do `~/.config` i `~/.local/bin` przez home-manager.
 ```
 flake.nix                  # wejścia + definicje hostów
 hosts/
-  <host>/default.nix       # hostname, GRUB, specyfika maszyny
-  <host>/hardware-configuration.nix   # generowany lokalnie (dyski, CPU, moduły)
-modules/
-  system/                  # sieć, audio, użytkownicy, pakiety CLI
-  desktop/                 # Hyprland, SDDM, NVIDIA, pakiety GUI
+  nixos/                   # PC: wierna kopia /etc/nixos
+    configuration.nix
+    hardware-configuration.nix
+  nixos-laptop/            # laptop
+    default.nix
+    hardware-configuration.nix
+modules/                   # używane przez laptopa
 home/                      # home-manager: dotfiles + skrypty
 ```
 
 ## Codzienna praca
 
 ```bash
-sudo nixos-rebuild switch --flake .#nixos-desktop   # na desktopie
-sudo nixos-rebuild switch --flake .#nixos-laptop    # na laptopie
+sudo nixos-rebuild switch --flake .#nixos          # na PC
+sudo nixos-rebuild switch --flake .#nixos-laptop   # na laptopie
 ```
 
 Po zmianie `flake.nix`:
@@ -86,7 +88,7 @@ sudo NIX_CONFIG="$NIX_CONFIG" nixos-rebuild switch --flake .#<host>
 sudo reboot
 ```
 
-`<host>` = `nixos-desktop` albo `nixos-laptop`. Plik hardware z repo to tylko
+`<host>` = `nixos` albo `nixos-laptop`. Plik hardware z repo to tylko
 snapshot — zawsze nadpisujesz go wygenerowanym przez instalator.
 
 Jeśli po restarcie nie ma sieci (WiFi z instalatora nie zostało zapisane):
@@ -101,9 +103,9 @@ aktualizacje to już zwykłe `sudo nixos-rebuild switch --flake .#<host>`
 
 ## Różnice per host
 
-| | desktop | laptop |
+| | nixos (PC) | laptop |
 |---|---|---|
-| `networking.hostName` | `nixos-desktop` | `nixos-laptop` |
+| `networking.hostName` | `nixos` | `nixos-laptop` |
 | bootloader | GRUB na `/dev/sda` (BIOS) | systemd-boot (UEFI) |
 | `system.stateVersion` | `26.05` (istniejący system) | `26.11` (świeża instalacja) |
 | GPU | GTX 1660 SUPER (open) | RTX 2060 (open) + opcjonalny PRIME |

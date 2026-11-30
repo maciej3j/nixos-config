@@ -1,166 +1,109 @@
-/* Catppuccin Mocha - Waybar */
+/* Waybar - focus, czarny pasek na całą szerokość */
 
 @import "mocha.css";
 
-/* Global */
-
 * {
   font-family: "JetBrainsMono Nerd Font";
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   min-height: 0;
   border: none;
   border-radius: 0;
-  transition: all 0.2s ease;
+  margin: 1;
 }
 
 window#waybar {
-  background: transparent;
+  background: #000000;
   color: @text;
 }
 
-/* Main sections */
+/* Brak "pigułek": sekcje są przezroczyste */
 
 .modules-left,
 .modules-center,
 .modules-right {
-  background: alpha(@base, 0.96);
-  border: 1px solid @surface0;
-  border-radius: 14px;
-  padding: 3px 8px;
+  background: transparent;
+  padding: 0 8px;
 }
 
-/* Workspaces */
-
-#workspaces {
-  padding: 0 3px;
-}
+/* Workspaces: aktywny biały, reszta przygaszona */
 
 #workspaces button {
-  color: @overlay1;
+  color: @surface2;
   background: transparent;
-  padding: 0 9px;
-  margin: 2px 2px;
-  border-radius: 9px;
-  min-width: 16px;
+  padding: 0 6px;
 }
 
 #workspaces button.active {
-  color: @base;
-  background: @mauve;
-}
-
-#workspaces button:hover {
   color: @text;
-  background: @surface1;
 }
 
 #workspaces button.urgent {
-  color: @base;
-  background: @red;
+  color: @red;
 }
 
-/* Window title */
-
-#window {
-  color: @subtext1;
-  padding: 0 12px;
+#workspaces button:hover {
+  background: transparent;
+  color: @subtext0;
 }
 
-/* Clock */
+/* Reszta: biały tekst */
 
-#clock {
-  color: @mauve;
-  padding: 0 12px;
+#clock,
+#pulseaudio,
+#network,
+#cpu,
+#memory,
+#battery {
+  color: @text;
+  padding: 0 8px;
 }
 
-/* Audio */
-
-#pulseaudio {
-  color: @blue;
-  padding: 0 9px;
-}
+/* Kolor tylko dla alarmów */
 
 #pulseaudio.muted {
-  color: @overlay0;
-}
-
-/* Network */
-
-#network {
-  color: @teal;
-  padding: 0 9px;
+  color: @surface2;
 }
 
 #network.disconnected {
   color: @red;
 }
 
-/* System resources */
-
-#cpu {
-  color: @yellow;
-  padding: 0 9px;
-}
-
-#memory {
-  color: @pink;
-  padding: 0 9px;
-}
-
-/* Battery */
-
-#battery {
-  color: @green;
-  padding: 0 9px;
-}
-
+#cpu.warning,
+#memory.warning,
 #battery.warning {
   color: @peach;
 }
 
+#cpu.critical,
+#memory.critical,
 #battery.critical {
   color: @red;
 }
 
 #battery.charging {
-  color: @teal;
+  color: @text;
 }
-
-/* Tray */
 
 #tray {
-  padding: 0 8px;
+  padding: 0 6px;
 }
 
-#tray>.passive {
+#tray > .passive {
   -gtk-icon-effect: dim;
 }
 
-#tray>.needs-attention {
+#tray > .needs-attention {
   -gtk-icon-effect: highlight;
 }
 
-/* Tooltips */
-
 tooltip {
-  background: @mantle;
+  background: #000000;
   border: 1px solid @surface1;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 
 tooltip label {
   color: @text;
-  padding: 5px;
-}
-
-/* Hover effects */
-
-#pulseaudio:hover,
-#network:hover,
-#cpu:hover,
-#memory:hover,
-#battery:hover {
-  background: @surface0;
-  border-radius: 8px;
+  padding: 4px;
 }
